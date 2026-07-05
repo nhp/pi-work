@@ -1,0 +1,26 @@
+{
+  "name": "nhp-pi-workflow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reusable Pi coding-agent workflow package ported from nhp/opencode-template.",
+  "keywords": [
+    "pi-package",
+    "pi-workflow"
+  ],
+  "type": "module",
+  "pi": {
+    "prompts": [
+      "./prompts"
+    ],
+    "skills": [
+      "./skills"
+    ],
+    "extensions": [
+      "./extensions"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "typebox": "*"
+  }
+}

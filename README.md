@@ -1,0 +1,98 @@
+# NHP Pi Workflow
+
+Reusable [Pi coding agent](https://pi.dev) workflow package ported from `opencode-template`.
+
+It provides the same global/project split as the OpenCode setup:
+
+- **Global package**: reusable prompts, skills, role skills, and extensions.
+- **Project overrides**: `.pi/settings.json`, `.pi/prompts/`, `.pi/skills/`, `.pi/extensions/`.
+- **Project context**: `AGENTS.md`, optional `CONTEXT.md`, and `thoughts/` workflow state.
+
+## Install globally
+
+From this repo:
+
+```bash
+./install.sh
+```
+
+Or manually:
+
+```bash
+pi install ~/projects/dev/nhp/pi
+ln -sfn ~/projects/dev/nhp/pi/AGENTS.md ~/.pi/agent/AGENTS.md
+```
+
+Optional shell env for project initialization prompts:
+
+```bash
+export PI_WORKFLOW_DIR="$HOME/projects/dev/nhp/pi"
+```
+
+Fish:
+
+```fish
+set -gx PI_WORKFLOW_DIR ~/projects/dev/nhp/pi
+```
+
+## Included prompts
+
+Commands from the OpenCode workflow are available as Pi prompt templates:
+
+- `/create-ticket`
+- `/research`
+- `/plan`
+- `/implement`
+- `/commit`
+- `/review`
+- `/discuss`
+- `/memory`
+- `/handoff`
+- `/grill-me`
+- `/grill-with-docs`
+- `/prototype`
+- `/improve-codebase-architecture`
+- `/init-workflow`
+- `/ticket-from-jira`
+- `/caveman`, `/caveman-help`, `/caveman-commit`, `/caveman-review`
+
+## Included skills
+
+Original workflow skills are loaded directly, plus the OpenCode subagents have been converted into Pi role skills:
+
+- `codebase-locator`
+- `codebase-analyzer`
+- `codebase-pattern-finder`
+- `code-reviewer`
+- `thoughts-locator`
+- `thoughts-analyzer`
+- `web-search-researcher`
+
+Pi does not spawn built-in subagents. Prompts should load/follow these role skills instead.
+
+## Included extensions
+
+- `ticket-reminder.ts`: appends ticket status reminders after `git add` / `git commit` bash tool calls and sends a desktop notification when an agent turn ends.
+
+`peon-ping` is not fully ported yet.
+
+## Per-project setup
+
+In a repository, run:
+
+```text
+/init-workflow PROJ
+```
+
+Project-local override example:
+
+```json
+// .pi/settings.json
+{
+  "prompts": ["./prompts"],
+  "skills": ["./skills"],
+  "extensions": ["./extensions"]
+}
+```
+
+Use project `AGENTS.md` for repo-specific instructions and `CONTEXT.md` for domain language.

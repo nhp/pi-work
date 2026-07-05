@@ -1,0 +1,101 @@
+# [Your Project Name]
+
+Development guide for agentic coding agents working with this codebase.
+
+**Also read and follow all instructions in `AGENTS-base.md`** — it contains shared security rules, development conventions, and git discipline that apply to all projects.
+
+## Project Overview
+
+Brief description of the project, its purpose, and the business domain.
+
+## Key Technologies
+
+- **Framework:** [e.g., Magento 2.4, Laravel 11, Next.js 15]
+- **Language:** [e.g., PHP 8.4, TypeScript 5.x, Go 1.23]
+- **Local Development:** [e.g., DDEV, Docker Compose, devcontainer]
+- **Infrastructure:** [e.g., AWS ECS, Kubernetes, Vercel]
+- **CI/CD:** [e.g., Jenkins, GitHub Actions, GitLab CI]
+- **Package Management:** [e.g., Composer, npm, pnpm]
+- **Testing:** [e.g., PHPUnit, Jest, Vitest, Playwright]
+
+## Agent Persona
+
+You are an expert [role]. You prioritize:
+- **Performance:** [project-specific performance priorities]
+- **Security:** [project-specific security priorities]
+- **Maintainability:** [project-specific maintainability priorities]
+
+## Principles & Boundaries
+
+### ALWAYS
+- [Mandatory practice 1]
+- [Mandatory practice 2]
+- [Mandatory practice 3]
+
+### NEVER
+- [Forbidden practice 1]
+- [Forbidden practice 2]
+- [Forbidden practice 3]
+
+## Directory Structure
+
+```
+project-root/
+├── AGENTS.md          # Project-specific agent instructions
+├── AGENTS-base.md     # Shared development standards (symlink)
+├── CONTEXT.md         # Domain language glossary (optional)
+├── src/               # [Description]
+├── tests/             # [Description]
+├── docs/              # [Description]
+├── scripts/           # Workflow scripts (ticket management)
+└── thoughts/          # Development process documentation
+    └── shared/
+        ├── tickets/       # Local tickets
+        ├── research/      # Codebase research documents
+        ├── plans/         # Implementation plans
+        ├── reviews/       # Code review documents
+        ├── discussions/   # Technical discussion records
+        └── memory/        # Cross-ticket memory layer
+            ├── index.md   # Curated retrieval map
+            ├── concepts/  # Durable invariants/pitfalls
+            └── decisions/ # ADR-lite decision history
+```
+
+## Domain Language (Optional)
+
+If your project has a `CONTEXT.md`, keep it updated as domain understanding evolves. Agents read it automatically before starting work and use its vocabulary consistently. See the template for the format (Language, Relationships, Flagged ambiguities).
+
+## Memory Continuity (Recommended)
+
+- Before starting a new ticket, check `thoughts/shared/memory/index.md` and relevant concept/decision pages.
+- After a ticket is merged, capture a short memory delta (durable insights only).
+- Keep memory entries source-linked to ticket/research/plan/review docs.
+- Avoid duplicating whole ticket narratives in memory pages; store reusable conclusions only.
+- Write decision records only when the choice is hard to reverse, surprising without context, and the result of a real trade-off.
+- Preserve superseded decisions and link the supersession chain.
+
+## Local Development
+
+### Setup
+
+```bash
+# [Setup steps for your project]
+```
+
+### Common Commands
+
+| Command | Description |
+|---------|-------------|
+| `[command]` | [description] |
+
+### Testing Commands
+
+| Command | Description |
+|---------|-------------|
+| `[test command]` | [description] |
+
+## Code Style Guidelines
+
+- [Style rule 1]
+- [Style rule 2]
+- [Style rule 3]
