@@ -95,7 +95,7 @@ Ask the user if they want to set up project credentials now. Explain:
 > echo -n "your-api-token"         > thoughts/.secrets/atlassian-api-token
 > ```
 
-- If yes: copy `thoughts/.credentials.example` to `thoughts/.credentials` and let the user edit it. Ask which MCP servers they want to configure and create the corresponding secret files.
+- If yes: copy `thoughts/.credentials.example` to `thoughts/.credentials` and let the user edit it. Ask which external tools they want to configure and create the corresponding secret files.
 - If no: skip. They can set it up later by copying the example files.
 
 ## Step 3c: Project Pi Config (optional)

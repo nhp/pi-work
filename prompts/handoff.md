@@ -1,5 +1,6 @@
 ---
 description: "Create a temporary handoff document so another agent session can continue focused work without bloating the current context."
+argument-hint: "<next focus>"
 ---
 
 # Handoff

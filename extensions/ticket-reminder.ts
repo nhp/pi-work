@@ -53,14 +53,6 @@ async function findTicketFile(ticketId: string, cwd: string): Promise<string | n
   }
 }
 
-async function sendNotification(title: string, message: string) {
-  try {
-    await execFileAsync("notify-send", [title, message]);
-  } catch {
-    // notify-send not available; ignore.
-  }
-}
-
 export default function ticketReminder(pi: ExtensionAPI) {
   const gitCommandsToCheck = new Map<string, string>();
 
@@ -118,7 +110,4 @@ export default function ticketReminder(pi: ExtensionAPI) {
     }
   });
 
-  pi.on("agent_end", async () => {
-    await sendNotification("Pi", "Agent needs your input or has completed the task.");
-  });
 }

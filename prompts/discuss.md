@@ -1,5 +1,6 @@
 ---
 description: "Technical discussion with a senior engineer sparring partner. No implementation — discussion only. When done, saves the discussion record."
+argument-hint: "<topic>"
 ---
 
 # Technical Discussion

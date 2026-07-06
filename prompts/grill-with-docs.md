@@ -1,5 +1,6 @@
 ---
 description: "Stress-test an idea or plan against the codebase, CONTEXT.md, and prior decisions before creating tickets or implementation plans."
+argument-hint: "<idea|plan|ticket|document>"
 ---
 
 # Grill With Docs

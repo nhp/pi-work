@@ -72,9 +72,10 @@ Pi does not spawn built-in subagents. Prompts should load/follow these role skil
 
 ## Included extensions
 
-- `ticket-reminder.ts`: appends ticket status reminders after `git add` / `git commit` bash tool calls and sends a desktop notification when an agent turn ends.
+- `ticket-reminder.ts`: appends ticket status reminders after `git add` / `git commit` bash tool calls.
+- `peon-ping.ts`: small CESP/OpenPeon sound player for Pi session, task, progress, error, and rate-limit events.
 
-`peon-ping` is not fully ported yet.
+`peon-ping` reads config from `~/.config/pi/peon-ping/config.json` and packs from `~/.openpeon/packs` by default. Pause/resume with `/peon-ping-pause` and `/peon-ping-resume`.
 
 ## Per-project setup
 

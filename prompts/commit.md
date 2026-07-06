@@ -1,5 +1,6 @@
 ---
 description: "Pre-commit checklist and commit workflow. Runs tests, checks code style, reviews staged changes, and creates a clean commit."
+argument-hint: "[scope]"
 ---
 
 # Commit

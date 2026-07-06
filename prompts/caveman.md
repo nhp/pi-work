@@ -1,5 +1,6 @@
 ---
 description: "Activate caveman mode for terse, token-efficient responses. Usage: /caveman [lite|full|ultra]. Cuts ~75% output tokens while keeping full technical accuracy."
+argument-hint: "[lite|full|ultra]"
 ---
 
 # Caveman Mode

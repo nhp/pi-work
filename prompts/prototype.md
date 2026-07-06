@@ -1,5 +1,6 @@
 ---
 description: "Build a clearly marked throwaway prototype to answer a design, UI, state, or interaction question before production implementation."
+argument-hint: "<question|brief>"
 ---
 
 # Prototype

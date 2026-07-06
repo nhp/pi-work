@@ -1,5 +1,6 @@
 ---
 description: "Review code changes for quality, security, performance, and completeness. Supports ticket-based reviews and custom-scope reviews."
+argument-hint: "<TICKET-ID|branch|path|scope>"
 ---
 
 # Code Review
@@ -30,7 +31,7 @@ Review the specified scope directly. If it's a branch:
 
 ## Review Process
 
-Use **the **code-reviewer** skill** to perform the detailed review. Provide it with:
+Use the **code-reviewer** skill to perform the detailed review. Provide it with:
 - The code changes (diff or file contents)
 - The acceptance criteria (if ticket-based)
 - The implementation plan (if available)

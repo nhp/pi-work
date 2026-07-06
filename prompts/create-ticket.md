@@ -1,5 +1,6 @@
 ---
 description: "Step 1/4: Create a new ticket through collaborative dialogue. Captures business requirements, acceptance criteria, and scope."
+argument-hint: "[idea|scope]"
 ---
 
 # Create Ticket

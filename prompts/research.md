@@ -1,5 +1,6 @@
 ---
 description: "Step 2/4: Research the codebase for a ticket or topic. Uses role skills to locate files, analyze code, find patterns, and check existing documentation."
+argument-hint: "<TICKET-ID|topic>"
 ---
 
 # Research Codebase
@@ -13,10 +14,10 @@ Research the codebase for: **$ARGUMENTS**
 Before searching code, check whether prior reusable knowledge exists.
 
 - Read `thoughts/shared/memory/index.md` if present.
-- Use **the **thoughts-locator** skill** to find related files in:
+- Use the **thoughts-locator** skill to find related files in:
   - `thoughts/shared/memory/concepts/`
   - `thoughts/shared/memory/decisions/`
-- Use **the **thoughts-analyzer** skill** to extract only relevant constraints, pitfalls, and prior decisions.
+- Use the **thoughts-analyzer** skill to extract only relevant constraints, pitfalls, and prior decisions.
 
 If the memory layer does not exist yet, continue normally.
 
@@ -41,27 +42,27 @@ Read the ticket file to understand what needs to be researched. Focus on:
 Use the following role skills to research the codebase. Load the relevant skill instructions before doing each role. Run independent searches in parallel where possible.
 
 ### 1. Locate Relevant Files
-Use **the **codebase-locator** skill** to find all files related to the topic. Provide it with:
+Use the **codebase-locator** skill to find all files related to the topic. Provide it with:
 - The feature/topic description
 - Key terms, class names, or module names from the ticket
 
 ### 2. Analyze Implementation
-Use **the **codebase-analyzer** skill** to understand how the relevant code works. Give it:
+Use the **codebase-analyzer** skill to understand how the relevant code works. Give it:
 - The file list from step 1
 - Specific questions about data flow, logic, or behavior
 
 ### 3. Find Existing Patterns
-Use **the **codebase-pattern-finder** skill** to find similar implementations. Ask it for:
+Use the **codebase-pattern-finder** skill to find similar implementations. Ask it for:
 - Code that does something similar to what the ticket requires
 - Testing patterns used for similar features
 
 ### 4. Check Existing Documentation
-Use **the **thoughts-locator** skill** to find related documents in `thoughts/`. Then use **the **thoughts-analyzer** skill** on any relevant documents found.
+Use the **thoughts-locator** skill to find related documents in `thoughts/`. Then use the **thoughts-analyzer** skill on any relevant documents found.
 
 Include both ticket artifacts and memory artifacts (`thoughts/shared/memory/**`).
 
 ### 5. Web Research (if needed)
-If the ticket involves external libraries, APIs, or unfamiliar technology, use **the **web-search-researcher** skill** to gather relevant documentation.
+If the ticket involves external libraries, APIs, or unfamiliar technology, use the **web-search-researcher** skill to gather relevant documentation.
 
 ## Critical Rules
 

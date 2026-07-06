@@ -1,5 +1,6 @@
 ---
 description: "Find architectural deepening opportunities: weak seams, shallow modules, poor locality, and code that is hard to test or agent-navigate."
+argument-hint: "<scope>"
 ---
 
 # Improve Codebase Architecture

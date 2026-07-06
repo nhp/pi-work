@@ -1,5 +1,6 @@
 ---
 description: "Step 4/4: Execute an approved implementation plan phase by phase. Verifies each phase before committing and moving on."
+argument-hint: "<TICKET-ID>"
 ---
 
 # Implement Plan

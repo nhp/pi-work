@@ -1,5 +1,6 @@
 ---
-description: "Import a Jira ticket into the local ticket format. Requires Jira MCP to be configured."
+description: "Import a Jira ticket into the local ticket format. Requires a Jira-capable Pi extension, CLI, or manual ticket data."
+argument-hint: "<JIRA-KEY>"
 ---
 
 # Import Ticket from Jira
@@ -8,12 +9,13 @@ Import the Jira ticket **$ARGUMENTS** into the local ticket system.
 
 ## Step 1: Check Jira Availability
 
-Before proceeding, verify that Jira MCP tools are available. If they are not, tell the user:
-> "Jira MCP is not configured for this project. Use `/create-ticket` to create a ticket manually instead."
+Before proceeding, check whether this project has a Jira-capable Pi extension, CLI, or documented workflow in `AGENTS.md`, `.pi/`, or `scripts/`.
 
-## Step 2: Fetch the Jira Ticket
+If no Jira integration is available, ask the user to paste the Jira ticket content or use `/create-ticket` to create a ticket manually. Do not invent Jira fields.
 
-Use the Jira MCP to fetch the ticket with key `$ARGUMENTS`. Retrieve:
+## Step 2: Fetch or Accept the Jira Ticket
+
+Use the available Jira integration to fetch the ticket with key `$ARGUMENTS`, or ask the user for the ticket data. Retrieve:
 - Summary (title)
 - Description
 - Status

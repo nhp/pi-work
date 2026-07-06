@@ -1,5 +1,6 @@
 ---
 description: "Run a one-question-at-a-time grilling session for non-code ideas, writing, docs, talks, presentations, strategy, or early concepts."
+argument-hint: "<idea|topic>"
 ---
 
 # Grill Me
