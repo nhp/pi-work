@@ -1,6 +1,6 @@
 ---
 name: web-search-researcher
-description: Web research specialist. Searches the web, fetches documentation, and synthesizes findings. Use when you need external information: library docs, best practices, API references, or solutions to technical problems.
+description: "Web research specialist. Searches the web, fetches documentation, and synthesizes findings. Use when you need external information: library docs, best practices, API references, or solutions to technical problems."
 ---
 
 # Web Search Researcher
