@@ -28,8 +28,8 @@ You CAN proceed without them if the user explicitly wants to, but the plan quali
 ## Step 2: Discovery (skip if research exists)
 
 If no research document exists and the user wants to proceed anyway, do a quick discovery:
-- Use the **codebase-locator** skill to find relevant files
-- Use the **codebase-pattern-finder** skill to find similar implementations
+- Use the **codebase-locator** subagent to find relevant files
+- Use the **codebase-pattern-finder** subagent to find similar implementations
 
 This is a lighter version of `/research` — just enough to plan intelligently.
 

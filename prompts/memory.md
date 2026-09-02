@@ -34,10 +34,10 @@ If the mode is ambiguous, infer the safest default:
 ## Lookup Mode Process
 
 1. Read `thoughts/shared/memory/index.md` (if present)
-2. Use the **thoughts-locator** skill to find relevant files in:
+2. Use the **thoughts-locator** subagent to find relevant files in:
    - `thoughts/shared/memory/concepts/`
    - `thoughts/shared/memory/decisions/`
-3. Use the **thoughts-analyzer** skill to extract:
+3. Use the **thoughts-analyzer** subagent to extract:
    - Applicable constraints/invariants
    - Known pitfalls
    - Prior decisions that should be respected

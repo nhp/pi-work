@@ -58,17 +58,22 @@ Commands from the OpenCode workflow are available as Pi prompt templates:
 
 ## Included skills
 
-Original workflow skills are loaded directly, plus the OpenCode subagents have been converted into Pi role skills:
+Original workflow skills are loaded directly:
 
-- `codebase-locator`
-- `codebase-analyzer`
-- `codebase-pattern-finder`
 - `code-reviewer`
-- `thoughts-locator`
-- `thoughts-analyzer`
 - `web-search-researcher`
 
-Pi does not spawn built-in subagents. Prompts should load/follow these role skills instead.
+## Included subagents (pi-subagents)
+
+The OpenCode subagents run as real child-agent sessions via the `pi-subagents` package (`pi install npm:pi-subagents`). They are exposed through this package's `pi.subagents.agents` manifest entry:
+
+- `codebase-locator` — finds WHERE code lives (grep/find/ls only, no read)
+- `codebase-analyzer` — explains HOW code works (read-only)
+- `codebase-pattern-finder` — finds similar existing implementations as templates
+- `thoughts-locator` — finds thoughts/ documents by type (grep/find/ls only)
+- `thoughts-analyzer` — extracts actionable insights from thoughts/ documents
+
+Delegate in plain language (e.g. "use codebase-analyzer to explain X") — no manual invocation needed.
 
 ## Included extensions
 
