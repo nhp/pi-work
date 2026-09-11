@@ -67,7 +67,7 @@ Relevant findings from existing thoughts documents.
 
 ## External Research
 Relevant findings from web research.
-(Output from web-search-researcher agent, if applicable)
+(Output from researcher subagent, if applicable)
 
 ## Impact Analysis
 What existing code would be affected by changes in this area?

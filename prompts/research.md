@@ -62,11 +62,11 @@ Use the **thoughts-locator** subagent to find related documents in `thoughts/`. 
 Include both ticket artifacts and memory artifacts (`thoughts/shared/memory/**`).
 
 ### 5. Web Research (if needed)
-If the ticket involves external libraries, APIs, or unfamiliar technology, use the **web-search-researcher** skill to gather relevant documentation.
+If the ticket involves external libraries, APIs, or unfamiliar technology, use the **researcher** subagent (pi-subagents builtin) to gather relevant documentation.
 
 ## Critical Rules
 
-1. **Role skills are documentarians.** They describe what exists. They NEVER suggest improvements. If a role skill starts suggesting changes, remind it to only document.
+1. **Locator/analyzer subagents are documentarians.** They describe what exists. They NEVER suggest improvements. If one starts suggesting changes, remind it to only document.
 
 2. **Impact analysis is mandatory** when the ticket involves modifying or extending existing code. Document:
    - All consumers/users of the code being changed

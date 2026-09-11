@@ -58,10 +58,7 @@ Commands from the OpenCode workflow are available as Pi prompt templates:
 
 ## Included skills
 
-Original workflow skills are loaded directly:
-
-- `code-reviewer`
-- `web-search-researcher`
+Workflow role skills are loaded directly (see `skills/`). Code review and web research are handled by the pi-subagents builtins `reviewer` and `researcher` — they matched or beat the ported OpenCode roles in side-by-side comparison. `researcher` additionally needs `pi install npm:pi-web-access` (zero-config search works out of the box).
 
 ## Included subagents (pi-subagents)
 
