@@ -60,6 +60,13 @@ Commands from the OpenCode workflow are available as Pi prompt templates:
 
 Workflow role skills are loaded directly (see `skills/`). Code review and web research are handled by the pi-subagents builtins `reviewer` and `researcher` — they matched or beat the ported OpenCode roles in side-by-side comparison. `researcher` additionally needs `pi install npm:pi-web-access` (zero-config search works out of the box).
 
+Notable skills adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT):
+
+- `writing-for-agents` — how to write skills, AGENTS.md, and context pointers that agents follow reliably
+- `to-questionnaire` — turn a decision you're blocked on into an async questionnaire for a stakeholder
+- `domain-modeling` — active CONTEXT.md glossary and decision-record discipline (`thoughts/shared/memory/decisions/`)
+- `to-tickets` — decompose an approved plan/spec into tracer-bullet tickets with blocking edges
+
 ## Included subagents (pi-subagents)
 
 The OpenCode subagents run as real child-agent sessions via the `pi-subagents` package (`pi install npm:pi-subagents`). They are exposed through this package's `pi.subagents.agents` manifest entry:
