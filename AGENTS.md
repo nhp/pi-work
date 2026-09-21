@@ -148,6 +148,10 @@ Keep superseded decisions instead of deleting them. Mark them `**Status:** super
 - **NEVER** use `git commit --amend`.
 - Keep commits atomic and focused.
 
+## GitLab Communication
+
+Draft every issue/MR comment in chat first; post it and resolve threads only after explicit user confirmation. Local work (code, tests, commits) needs no confirmation.
+
 ### Git Worktrees
 
 When working with worktrees for parallel ticket implementation:
