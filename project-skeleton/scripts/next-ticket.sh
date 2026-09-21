@@ -35,7 +35,8 @@ if [ ! -d "$TICKETS_DIR" ]; then
 fi
 
 # Find the highest main ticket number (ignore sub-tickets like PROJ-0057a)
-HIGHEST=$(find "$TICKETS_DIR" -type f -name "${TICKET_PREFIX}-[0-9][0-9][0-9][0-9]*.md" \
+# -L: thoughts/shared/tickets may be a symlink (shared across worktrees)
+HIGHEST=$(find -L "$TICKETS_DIR" -type f -name "${TICKET_PREFIX}-[0-9][0-9][0-9][0-9]*.md" \
     | xargs -n1 basename 2>/dev/null \
     | grep -oE "${TICKET_PREFIX}-[0-9]{4}" \
     | sort -t'-' -k2 -n \
