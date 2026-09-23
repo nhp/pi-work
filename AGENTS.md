@@ -148,6 +148,15 @@ Keep superseded decisions instead of deleting them. Mark them `**Status:** super
 - **NEVER** use `git commit --amend`.
 - Keep commits atomic and focused.
 
+## Response Formatting
+
+Chat output is read in a terminal and frequently copy-pasted into shells and browsers. Format for copying, not for looks:
+
+- **NEVER** prefix content the user may copy with blockquote/bar characters (`>`, `│`, `|`). This applies especially to drafted issue/MR comments and thread replies — put them in fenced code blocks instead.
+- **Commands always go in fenced code blocks, one complete command per line.** Never break a single command across lines (no hard wrapping, no trailing `\` continuations) — a pasted newline executes the partial command without its remaining arguments.
+- Keep long commands on one line even when the terminal soft-wraps the display; soft-wrap copies fine, a hard newline does not.
+- Keep copyable payloads (commands, drafts, URLs, code) inside code blocks, not inline in prose or numbered lists.
+
 ## GitLab Communication
 
 Draft every issue/MR comment in chat first; post it and resolve threads only after explicit user confirmation. Local work (code, tests, commits) needs no confirmation.
