@@ -422,8 +422,9 @@ USAGE = """usage: ste-lint.py [OPTIONS] [FILE ...]
 
 Lint prose against the Sentence discipline rules in
 skills/writing-for-agents/SKILL.md (adapted from ASD-STE100).
-Reads stdin when no FILE is given. Code fences and inline code are
-skipped; Markdown table cells are linted as prose.
+Reads stdin when no FILE is given. With no FILE and no piped input
+(terminal stdin), prints this help and exits 2. Code fences and
+inline code are skipped; Markdown table cells are linted as prose.
 
 Options:
   --baseline N    pass unless hard violations exceed N (default 0)
@@ -473,6 +474,10 @@ def main(argv):
             findings.extend(f)
             words_total += w
     else:
+        if sys.stdin.isatty():
+            sys.stderr.write("ste-lint: no input. ")
+            sys.stderr.write(USAGE)
+            return 2
         findings, words_total = lint(sys.stdin.read())
 
     findings = [f for f in findings if f["rule"] not in disabled]
