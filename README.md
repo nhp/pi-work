@@ -61,7 +61,7 @@ Workflow role skills are loaded directly (see `skills/`). Code review and web re
 
 Notable skills adapted from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT):
 
-- `writing-for-agents` — how to write skills, AGENTS.md, and context pointers that agents follow reliably
+- `writing-for-agents` — how to write skills, AGENTS.md, and context pointers that agents follow reliably. Ships `scripts/ste-lint.py`, a deterministic linter for its sentence-discipline rules (run `ste-lint.py --help`; aliased as `ste-lint` in the author's dotfiles)
 - `to-questionnaire` — turn a decision you're blocked on into an async questionnaire for a stakeholder
 - `domain-modeling` — active CONTEXT.md glossary and decision-record discipline (`thoughts/shared/memory/decisions/`)
 - `to-tickets` — decompose an approved plan/spec into tracer-bullet tickets with blocking edges
