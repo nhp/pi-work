@@ -54,7 +54,6 @@ Commands from the OpenCode workflow are available as Pi prompt templates:
 - `/improve-codebase-architecture`
 - `/init-workflow`
 - `/ticket-from-jira`
-- `/caveman`, `/caveman-help`, `/caveman-commit`, `/caveman-review`
 
 ## Included skills
 
