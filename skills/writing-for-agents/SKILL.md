@@ -75,6 +75,32 @@ You win twice: fewer tokens, and a sharper hook for the agent to hang its thinki
 
 **Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
 
+## Sentence discipline
+
+The documents this skill governs are read by a model that cannot ask questions, and different models resolve the same ambiguity differently. Taste ("write clearly") transfers poorly across models; mechanical rules transfer, because any model can follow a spec. The rules below are adapted from ASD-STE100, the controlled English the aerospace industry built so maintenance instructions cannot be misread by a reader with no author to ask — the same position a model is in. Each rule is checkable: you can point at the word or mark that breaks it.
+
+**Shape:**
+- One instruction per sentence. "Open the file. Read line 3." — never "Open the file and read line 3, then check whether it matches."
+- Length caps: 20 words for instructions, 25 for description. Split at whatever joins two ideas; the semicolon is the usual mark and earns a ban outright.
+- Condition before command: "If the flag is set, restart the worker." A trailing condition is read too late.
+
+**Verbs:**
+- Active voice, actor named: "The agent deletes the file", not "The file is deleted".
+- Single plain verb, not a phrasal verb: _start_, not _spin up_; _contact_, not _reach out_. The parts do not predict the whole.
+- Verb, not a frozen noun: "analyze the log", not "perform an analysis of the log". Nominalization lengthens the sentence and hides who acts.
+
+**Words:**
+- One thing, one name, every time. Synonym rotation ("the user" / "the customer" / "the client") reads as three things to a reader that cannot ask. A `CONTEXT.md` glossary is the project's answer to _which_ name — the same idea STE calls its dictionary, and the two compose: glossary for the domain words, these rules for everything else.
+- Marketing adjectives claim quality instead of showing it: _seamless_, _robust_, _powerful_. Delete, or replace with the measurement that earns the claim.
+- Hedge stacks assert nothing: "it is important to note that this may potentially help to improve". State the claim or delete it. (Distinct from the single load-bearing hedge — see below.)
+
+**Keep:**
+- Keep articles and "that". Short is not telegraphic: dropped words recreate the ambiguity that compression was meant to remove. "Files not backed up will be lost" names no actor and no scope.
+- Keep modality. "The job may have failed" carries the author's confidence, and confidence is content; a rewrite that upgrades a hedge to a fact is a different claim, and trimming hedges is the most common way simplification goes wrong.
+- Ban _should_ in instructions. Models read "should" as optional. Use the imperative, or state the behaviour as fact.
+
+Scope: documents an agent parses — skills, `AGENTS.md`, tickets, plans, tool descriptions, error messages. Not prose where voice is the point; controlled English is deliberately flat.
+
 ## Pruning
 
 - Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. **Duplication** (the same meaning in more than one place) costs maintenance and tokens, and inflates a meaning's prominence on the ladder past its real rank. (The accidental inverse of a leading word, which repeats a token on purpose, never the meaning.)
