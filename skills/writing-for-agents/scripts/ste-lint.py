@@ -418,7 +418,34 @@ def selftest():
     print("selftest OK")
 
 
+USAGE = """usage: ste-lint.py [OPTIONS] [FILE ...]
+
+Lint prose against the Sentence discipline rules in
+skills/writing-for-agents/SKILL.md (adapted from ASD-STE100).
+Reads stdin when no FILE is given. Code fences and inline code are
+skipped; Markdown table cells are linted as prose.
+
+Options:
+  --baseline N    pass unless hard violations exceed N (default 0)
+  --disable a,b   silence comma-separated rules
+  --json          structured output
+  --selftest      run the built-in test suite
+  -h, --help      show this help
+
+Hard rules (fail the run): semicolon, phrasal-verb,
+marketing-adjective, nominalization, long-sentence, synonym-rotation,
+dangling-conjunction.
+Advisory rules (reported, never fail): passive-voice, present-perfect.
+Hedges and modality (may, might, could) are never flagged.
+
+Exit: 1 when hard violations exceed the baseline, else 0.
+"""
+
+
 def main(argv):
+    if "--help" in argv or "-h" in argv:
+        print(USAGE)
+        return 0
     if "--selftest" in argv:
         selftest()
         return 0
