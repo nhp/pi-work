@@ -1,6 +1,6 @@
 # PIW-0001: Heuristic `router/auto` virtual model with project-scoped tier tables
 
-**Status:** Open
+**Status:** In Review — implemented on `feature/PIW-0001/heuristic-router-auto-model`, pending HITL verification
 **Priority:** High
 **Complexity:** Medium
 **Agent Readiness:** HITL — design-sensitive; routes every request once adopted, so a human reviews the routing table and phase logic before it lands
@@ -48,3 +48,21 @@ Routing behavior:
 - [ ] Routing decisions logged as JSONL with reason, tier, features, chosen model
 - [ ] Work scope routes exclusively within github-copilot models; a second, config-driven scope exists
 - [ ] Disabling/unloading the extension leaves `defaultModel: kimi-k3` behavior untouched
+
+## Implementation status (2026-10-20)
+
+Implemented in `extensions/router-auto.ts`. Verified headlessly (`pi --print --model github-copilot/auto`):
+
+- [x] Registration: `pi --list-models` lists `github-copilot/auto`
+- [x] C classification: trivial question routed to `mai-code-1.1-flash:low`, correct answer, logged
+- [x] S classification: architecture prompt routed to `kimi-k3:high`; continuation stayed sticky; transcript records the dispatched physical model and cost
+- [x] JSONL decision log written to `~/.pi/agent/router-log.jsonl`
+
+Pending HITL verification in an interactive session:
+
+- [ ] Footer shows the routed physical model per turn
+- [ ] Phase flip after first edit (planning on S -> implementation on M)
+- [ ] Test-failure escalation to S
+- [ ] Retry/overflow failover
+- [ ] Context-window guard on long sessions (skip down-routing above 60% of target window)
+- [ ] Registry fallback when a tier model vanishes (rename a tier model in the file to simulate)
