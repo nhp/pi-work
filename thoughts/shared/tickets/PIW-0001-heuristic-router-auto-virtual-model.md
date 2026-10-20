@@ -15,7 +15,15 @@ Tier ladder for the **work** scope (github-copilot models only — Copilot is th
 - **C tier** (`mai-code-1.1-flash` for locators, `gemini-3.8-flash` for analyzers, thinking low): trivial turns — lookups, summaries, small transformations
 - **M tier** (`gpt-5.3-codex`, thinking medium): routine implementation and research turns
 - **S tier** (`kimi-k3`, thinking high): planning, ambiguous debugging, architecture
-- **S+ tier** (`gpt-6-astra`, opus/fable class): never auto-routed; explicit manual selection only
+- **S+ tier** (anything pricier than kimi-k3 that appears in the catalog): never auto-routed; explicit manual selection only
+
+**Scope of control:** the router governs main-loop turns of sessions that selected `router/auto`. Delegated subagents keep their own model resolution via `subagents.agentOverrides` in settings — the two mechanisms must not fight each other.
+
+**Registry validation & upward fallback:** tier models are resolved through `ctx.modelRegistry` at route time, never assumed to exist (the live Copilot catalog drifts; a stale models-store already burned us twice). If a tier's model is absent, fall back to the next higher tier's model — never fail the request, never silently fall *down* a tier.
+
+**Context-window guard:** before routing down-tier, compare current conversation size with the target model's `contextWindow`. If the conversation exceeds a configurable threshold (default 60%) of the target window — which would force compaction and wipe the prompt cache — stay on the higher tier instead.
+
+**Configuration:** tier tables and project scopes are plain data at the top of the extension file for v0 (no new config file format). Routing decisions are logged to `~/.pi/agent/router-log.jsonl`.
 
 Routing behavior:
 
@@ -34,7 +42,9 @@ Routing behavior:
 - [ ] Continuation requests reuse the turn's initial model (no mid-loop cache breakage)
 - [ ] A failed request escalates one tier on retry; context overflow can fail over
 - [ ] Thinking `off`/`low` biases down, `high`/`xhigh` forces S for the planning turn
-- [ ] Never routes to S+ models automatically
+- [ ] Never routes to models pricier than kimi-k3 automatically
+- [ ] Tier models resolved via `ctx.modelRegistry`; a missing tier model falls back one tier up and is logged, never errors the request
+- [ ] Down-routing is skipped when the conversation exceeds ~60% of the target model's context window
 - [ ] Routing decisions logged as JSONL with reason, tier, features, chosen model
 - [ ] Work scope routes exclusively within github-copilot models; a second, config-driven scope exists
 - [ ] Disabling/unloading the extension leaves `defaultModel: kimi-k3` behavior untouched
