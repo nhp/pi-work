@@ -12,8 +12,8 @@ A pi extension (`extensions/` in this repo) that registers a virtual model `rout
 
 Tier ladder for the **work** scope (github-copilot models only — Copilot is the metered channel, so this is where routing saves real money):
 
-- **C tier** (`gpt-6-luna`, thinking low): trivial turns — lookups, summaries, small transformations
-- **M tier** (`gpt-6.1-sol`, thinking medium): routine implementation and research turns
+- **C tier** (`mai-code-1.1-flash` for locators, `gemini-3.8-flash` for analyzers, thinking low): trivial turns — lookups, summaries, small transformations
+- **M tier** (`gpt-5.3-codex`, thinking medium): routine implementation and research turns
 - **S tier** (`kimi-k3`, thinking high): planning, ambiguous debugging, architecture
 - **S+ tier** (`gpt-6-astra`, opus/fable class): never auto-routed; explicit manual selection only
 
