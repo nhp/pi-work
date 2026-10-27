@@ -1,6 +1,6 @@
 # PIW-0001: Heuristic `router/auto` virtual model with project-scoped tier tables
 
-**Status:** In Review — implemented on `feature/PIW-0001/heuristic-router-auto-model`, pending HITL verification
+**Status:** Done — merged to main (`0861c63`), HITL-verified by the operator across multiple interactive sessions (2026-10-20)
 **Priority:** High
 **Complexity:** Medium
 **Agent Readiness:** HITL — design-sensitive; routes every request once adopted, so a human reviews the routing table and phase logic before it lands
