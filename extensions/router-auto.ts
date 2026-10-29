@@ -48,12 +48,22 @@ interface TierSpec {
 	thinking: Thinking;
 }
 
+interface ClassifierSpec {
+	enabled: boolean;
+	/** Model IDs in fallback order; resolved against the registry at classification time. */
+	models: string[];
+	timeoutMs: number;
+	/** Per-classification cost ceiling in USD; exceeding it disables the classifier for the session. */
+	maxCostUsd: number;
+}
+
 interface ScopeSpec {
 	name: string;
 	/** Absolute path prefixes; first match wins. */
 	pathPrefixes: string[];
 	provider: string;
 	tiers: Record<Tier, TierSpec>;
+	classifier: ClassifierSpec;
 }
 
 /**
@@ -70,6 +80,12 @@ const SCOPES: ScopeSpec[] = [
 			M: { models: ["gpt-5.3-codex", "gemini-4-argon"], thinking: "medium" },
 			S: { models: ["kimi-k3", "claude-sonnet-5.5"], thinking: "high" },
 		},
+		classifier: {
+			enabled: true,
+			models: ["mai-code-1.1-flash", "gemini-3.8-flash", "claude-haiku-4.5"],
+			timeoutMs: 4000,
+			maxCostUsd: 0.01,
+		},
 	},
 	{
 		name: "private",
@@ -79,6 +95,12 @@ const SCOPES: ScopeSpec[] = [
 			C: { models: ["mai-code-1.1-flash", "gemini-3.8-flash"], thinking: "low" },
 			M: { models: ["gpt-5.3-codex", "gemini-4-argon"], thinking: "medium" },
 			S: { models: ["kimi-k3", "claude-sonnet-5.5"], thinking: "high" },
+		},
+		classifier: {
+			enabled: false,
+			models: ["mai-code-1.1-flash", "gemini-3.8-flash", "claude-haiku-4.5"],
+			timeoutMs: 4000,
+			maxCostUsd: 0.01,
 		},
 	},
 ];
@@ -98,6 +120,8 @@ interface RouterState {
 	/** Physical model ID currently serving this session. */
 	model: string;
 	tier: Tier;
+	/** Set when the classifier exceeded its cost budget: stay heuristic for the rest of the branch. */
+	classifierOff?: boolean;
 }
 
 type RouterRequest = ModelRouteRequest<RouterState>;
@@ -186,6 +210,72 @@ function dispatchedThinking(tier: Tier, userLevel: Thinking): Thinking {
 	return userLevel === "off" || userLevel === "minimal" || userLevel === "low" || userLevel === "medium" ? "high" : userLevel;
 }
 
+const CLASSIFIER_SYSTEM = `You classify software-engineering requests into exactly one tier:
+C = trivial lookup or question, no code changes
+M = routine, well-specified implementation or research
+S = planning, architecture, ambiguous debugging, security, cross-cutting change
+Answer with a single letter: C, M, or S.`;
+
+interface ClassifierOutcome {
+	tier?: Tier;
+	cost: number;
+	ms: number;
+	model?: string;
+	error?: string;
+}
+
+function messageText(message: unknown): string {
+	const content = (message as { content?: unknown })?.content;
+	if (typeof content === "string") return content;
+	if (Array.isArray(content))
+		return content
+			.map((b) => (b && typeof b === "object" && (b as { type?: unknown }).type === "text" ? String((b as { text?: unknown }).text ?? "") : ""))
+			.join("");
+	return "";
+}
+
+/**
+ * LLM tier classification (PIW-0002). Never throws: any failure returns an error outcome and the
+ * caller falls back to the heuristic. ROUTER_CLASSIFIER_MODEL overrides the candidate list
+ * (used to test the fallback path).
+ */
+async function classifyWithLlm(
+	request: RouterRequest,
+	ctx: ExtensionContext,
+	scope: ScopeSpec,
+	text: string,
+): Promise<ClassifierOutcome> {
+	const started = performance.now();
+	const candidates = process.env.ROUTER_CLASSIFIER_MODEL ? [process.env.ROUTER_CLASSIFIER_MODEL] : scope.classifier.models;
+	let model;
+	for (const id of candidates) {
+		model = ctx.modelRegistry.find(scope.provider, id);
+		if (model) break;
+	}
+	if (!model) return { cost: 0, ms: 0, error: "no classifier model in registry" };
+	try {
+		const signals = [AbortSignal.timeout(scope.classifier.timeoutMs)];
+		if (request.signal) signals.unshift(request.signal);
+		const signal = AbortSignal.any(signals);
+		const context = {
+			systemPrompt: CLASSIFIER_SYSTEM,
+			messages: [{ role: "user", content: text.slice(0, 8000), timestamp: Date.now() }],
+		} as unknown as Parameters<ExtensionContext["modelRegistry"]["streamSimple"]>[1];
+		const stream = ctx.modelRegistry.streamSimple(model, context, { signal } as Parameters<ExtensionContext["modelRegistry"]["streamSimple"]>[2]);
+		const message = await stream.result();
+		const ms = Math.round(performance.now() - started);
+		const usage = (message as { usage?: { cost?: { total?: number } | number } }).usage;
+		const cost = typeof usage?.cost === "object" ? (usage.cost.total ?? 0) : (usage?.cost ?? 0);
+		const reply = messageText(message).trim();
+		const match = /^([CMS])\b/i.exec(reply) ?? /\b([CMS])\b/i.exec(reply);
+		const letter = match?.[1]?.toUpperCase();
+		const tier: Tier | undefined = letter === "C" || letter === "M" || letter === "S" ? letter : undefined;
+		return { tier, cost, ms, model: model.id, error: tier ? undefined : `unparseable reply: ${reply.slice(0, 60)}` };
+	} catch (error) {
+		return { cost: 0, ms: Math.round(performance.now() - started), model: model.id, error: String(error) };
+	}
+}
+
 function tierOfModel(scope: ScopeSpec, modelId: string): Tier | undefined {
 	for (const tier of TIER_ORDER) if (scope.tiers[tier].models.includes(modelId)) return tier;
 	return undefined;
@@ -227,6 +317,7 @@ function route(
 	tier: Tier,
 	state: RouterState | undefined,
 	event: string,
+	extra?: Record<string, unknown>,
 ): ModelRoute<RouterState> {
 	let resolved = resolveModel(request, ctx, scope, tier);
 	if (!fitsContext(resolved.model, request.messages) && resolved.tier !== "S") {
@@ -242,6 +333,7 @@ function route(
 	}
 	log({
 		event,
+		...extra,
 		scope: scope.name,
 		reason: request.reason,
 		tier: resolved.tier,
@@ -296,10 +388,28 @@ export default function (pi: ExtensionAPI) {
 				return route(request, ctx, scope, stickyTier, state, "continuation");
 			}
 
-			// New user turn: classify, apply thinking-level bias, route.
+			// New user turn: heuristic baseline, optionally refined by the LLM classifier (PIW-0002).
 			const text = lastUserText(request.messages);
-			const classified = biasByThinking(classify(text), request.thinkingLevel as Thinking);
-			return route(request, ctx, scope, classified, undefined, "classify");
+			const heuristicTier = classify(text);
+			let tier = biasByThinking(heuristicTier, request.thinkingLevel as Thinking);
+			const extra: Record<string, unknown> = { heuristicTier };
+			let classifierOff = state?.classifierOff;
+			if (scope.classifier.enabled && !classifierOff && text.trim()) {
+				const cls = await classifyWithLlm(request, ctx, scope, text);
+				extra.classifierSource = cls.tier ? "llm" : "fallback";
+				extra.classifierMs = cls.ms;
+				extra.classifierCost = cls.cost;
+				extra.classifierModel = cls.model;
+				if (cls.error) extra.classifierError = cls.error;
+				if (cls.tier) {
+					extra.llmTier = cls.tier;
+					extra.disagree = cls.tier !== heuristicTier;
+					tier = biasByThinking(cls.tier, request.thinkingLevel as Thinking);
+				}
+				if (cls.cost > scope.classifier.maxCostUsd) classifierOff = true; // budget guard
+			}
+			const fresh: RouterState = { phase: "planning", model: "", tier, ...(classifierOff ? { classifierOff } : {}) };
+			return route(request, ctx, scope, tier, fresh, "classify", extra);
 		},
 	});
 }
