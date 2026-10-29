@@ -1,6 +1,6 @@
 # PIW-0003: Routing evaluation harness (cost per completed task)
 
-**Status:** In Review — implemented in `scripts/routing-eval.py` on `feature/PIW-0003/routing-evaluation-harness`; baseline report at `thoughts/shared/research/2026-10-27-routing-cost-baseline.md`
+**Status:** Done — merged to main; baseline report at `thoughts/shared/research/2026-10-27-routing-cost-baseline.md`
 **Priority:** Medium
 **Complexity:** Medium
 **Agent Readiness:** AFK — analysis tooling with objectively checkable output
