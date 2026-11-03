@@ -1,0 +1,9 @@
+{
+  "defaultProvider": "personal",
+  "defaultModel": "auto",
+  "enabledModels": [
+    "personal/auto",
+    "openai-codex/*",
+    "zai-coding-cn/*"
+  ]
+}
