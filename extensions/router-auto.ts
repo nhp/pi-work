@@ -3,9 +3,10 @@
  *
  * Implements PIW-0001 (thoughts/shared/tickets/PIW-0001-heuristic-router-auto-virtual-model.md).
  *
- * Tier ladder (work scope, github-copilot only - Copilot is the metered channel):
+ * Tier ladder (work scope, copilot-backed with optional local cheap tier):
  *
- * - C (cheap):    mai-code-1.1-flash / gemini-3.8-flash, thinking low    - trivial Q&A, lookups
+ * - C (cheap):    llama.cpp:qwen3-4b -> mai-code-1.1-flash / gemini-3.8-flash, thinking low
+ *                 - trivial Q&A, lookups, quota-relief first
  * - M (mid):      gpt-5.3-codex / gemini-4-argon,        thinking medium  - routine work, implementation
  * - S (strong):   kimi-k3 / claude-sonnet-5.5,           thinking high    - planning, debugging, architecture
  *
@@ -21,8 +22,10 @@
  *   (Triage paper: verification gate failure -> heavier tier; "err above the diagonal").
  * - Thinking level acts as user bias: low/off shifts S classifications down to M; high/xhigh
  *   upgrades M classifications to S. C classifications stay C regardless (trivia stays cheap).
- * - Tier models are resolved through ctx.modelRegistry at route time. A missing model falls back
- *   UP the ladder (C->M->S) and is logged; routing never fails a turn over a missing tier model.
+ * - Tier models are resolved through ctx.modelRegistry at route time. Candidates may be
+ *   provider-qualified (`provider:model-id`) or scope-local (`model-id`). A missing model
+ *   falls back UP the ladder (C->M->S) and is logged; routing never fails a turn over a missing
+ *   tier model.
  * - Context-window guard: down-routing is skipped when the conversation exceeds ~60% of the
  *   target model's context window (would force compaction and wipe the prompt cache).
  * - Models pricier than kimi-k3 (by registry cost metadata) are never routed to automatically.
@@ -43,7 +46,12 @@ type Tier = "C" | "M" | "S";
 type Thinking = "off" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max";
 
 interface TierSpec {
-	/** Model IDs in fallback order within the tier. */
+	/** Model candidates in fallback order within the tier.
+	 *
+	 * Forms:
+	 * - "model-id"          -> resolved in the scope provider
+	 * - "provider:model-id" -> resolved in the explicit provider
+	 */
 	models: string[];
 	thinking: Thinking;
 }
@@ -66,7 +74,7 @@ const SCOPES: ScopeSpec[] = [
 		pathPrefixes: ["/home/nhp/Projects/"],
 		provider: "github-copilot",
 		tiers: {
-			C: { models: ["mai-code-1.1-flash", "gemini-3.8-flash"], thinking: "low" },
+			C: { models: ["llama.cpp:qwen3-4b", "mai-code-1.1-flash", "gemini-3.8-flash"], thinking: "low" },
 			M: { models: ["gpt-5.3-codex", "gemini-4-argon"], thinking: "medium" },
 			S: { models: ["kimi-k3", "claude-sonnet-5.5"], thinking: "high" },
 		},
@@ -76,7 +84,7 @@ const SCOPES: ScopeSpec[] = [
 		pathPrefixes: [],
 		provider: "github-copilot",
 		tiers: {
-			C: { models: ["mai-code-1.1-flash", "gemini-3.8-flash"], thinking: "low" },
+			C: { models: ["llama.cpp:qwen3-4b", "mai-code-1.1-flash", "gemini-3.8-flash"], thinking: "low" },
 			M: { models: ["gpt-5.3-codex", "gemini-4-argon"], thinking: "medium" },
 			S: { models: ["kimi-k3", "claude-sonnet-5.5"], thinking: "high" },
 		},
@@ -186,8 +194,16 @@ function dispatchedThinking(tier: Tier, userLevel: Thinking): Thinking {
 	return userLevel === "off" || userLevel === "minimal" || userLevel === "low" || userLevel === "medium" ? "high" : userLevel;
 }
 
+function parseCandidate(scopeProvider: string, candidate: string): { provider: string; id: string } {
+	const separator = candidate.indexOf(":");
+	if (separator <= 0) return { provider: scopeProvider, id: candidate };
+	return { provider: candidate.slice(0, separator), id: candidate.slice(separator + 1) };
+}
+
 function tierOfModel(scope: ScopeSpec, modelId: string): Tier | undefined {
-	for (const tier of TIER_ORDER) if (scope.tiers[tier].models.includes(modelId)) return tier;
+	for (const tier of TIER_ORDER) {
+		if (scope.tiers[tier].models.some((candidate) => parseCandidate(scope.provider, candidate).id === modelId)) return tier;
+	}
 	return undefined;
 }
 
@@ -204,11 +220,12 @@ function resolveModel(
 	const referencePrice = ctx.modelRegistry.find(scope.provider, "kimi-k3")?.cost?.input ?? Number.POSITIVE_INFINITY;
 	for (let i = TIER_ORDER.indexOf(tier); i < TIER_ORDER.length; i++) {
 		const current = TIER_ORDER[i];
-		for (const id of scope.tiers[current].models) {
-			const model = ctx.modelRegistry.find(scope.provider, id);
+		for (const candidate of scope.tiers[current].models) {
+			const { provider, id } = parseCandidate(scope.provider, candidate);
+			const model = ctx.modelRegistry.find(provider, id);
 			if (!model) continue;
 			if ((model.cost?.input ?? 0) > referencePrice) continue;
-			return { model, tier: current, fellBackFrom: current === tier ? undefined : id };
+			return { model, tier: current, fellBackFrom: current === tier ? undefined : `${provider}:${id}` };
 		}
 	}
 	throw new Error(`router/auto: no routable model found in scope '${scope.name}' (provider ${scope.provider})`);
@@ -245,7 +262,7 @@ function route(
 		scope: scope.name,
 		reason: request.reason,
 		tier: resolved.tier,
-		model: `${scope.provider}/${resolved.model.id}`,
+		model: `${resolved.model.provider}/${resolved.model.id}`,
 		thinking,
 		userThinking: request.thinkingLevel,
 		phase: nextState.phase,

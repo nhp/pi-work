@@ -2,16 +2,18 @@
  * personal/auto - a virtual model that routes across privately authenticated providers.
  *
  * Companion to router/auto (github-copilot): router/auto is the work router on the metered
- * Copilot channel; personal/auto is for non-work projects and only ever uses the user's
- * private accounts (openai-codex via ChatGPT sign-in, zai-coding-cn).
+ * Copilot channel; personal/auto is for non-work projects and prefers a local cheap model
+ * first (llama.cpp), then falls back to the user's private accounts (openai-codex via
+ * ChatGPT sign-in, zai-coding-cn).
  *
  * Registered under the synthetic provider "personal", so it is always listed as
  * `personal/auto`, regardless of which physical providers currently have credentials.
- * Every candidate is gated with ctx.modelRegistry.hasConfiguredAuth() at route time, so a
- * provider that is not signed in is skipped instead of failing the turn.
+ * Candidates are gated at route time: local llama.cpp only needs model presence, while
+ * remote providers require configured auth. Missing/unauthed candidates are skipped instead
+ * of failing the turn.
  *
  * Tier mapping (the selected thinking level is the routing signal):
- * - low:    zai-coding-cn/glm-5.3-flash  -> glm-4.6v -> gpt-5.6-luna   (cheap/fast)
+ * - low:    llama.cpp/qwen3-4b           -> glm-5.3-flash -> glm-4.6v -> gpt-5.6-luna
  * - medium: openai-codex/gpt-5.6-sol     -> gpt-5.6-terra -> glm-5.3   (routine work)
  * - high:   openai-codex/gpt-6.1-sol     -> gpt-6-sol -> glm-5.3       (hard problems)
  *
@@ -39,6 +41,7 @@ interface Candidate {
 /** Physical candidates per tier, in fallback order. Cross-provider on purpose. */
 const TIERS: Record<Thinking, Candidate[]> = {
 	low: [
+		{ provider: "llama.cpp", id: "qwen3-4b", thinking: "low" },
 		{ provider: "zai-coding-cn", id: "glm-5.3-flash", thinking: "low" },
 		{ provider: "zai-coding-cn", id: "glm-4.6v", thinking: "low" },
 		{ provider: "openai-codex", id: "gpt-5.6-luna", thinking: "low" },
@@ -83,7 +86,8 @@ function pickAvailable(
 		if (candidate.id === excludeId) continue;
 		const model = ctx.modelRegistry.find(candidate.provider, candidate.id);
 		if (!model) continue;
-		if (!ctx.modelRegistry.hasConfiguredAuth(model)) continue;
+		// Local llama.cpp does not require account auth; availability is model-presence.
+		if (candidate.provider !== "llama.cpp" && !ctx.modelRegistry.hasConfiguredAuth(model)) continue;
 		return { model, thinkingLevel: candidate.thinking };
 	}
 	return undefined;
