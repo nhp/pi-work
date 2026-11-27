@@ -1,57 +1,40 @@
 ---
 name: tdd
 description: Test-driven development workflow using red-green-refactor. Use when implementing features or fixes where tests should drive behavior through public interfaces.
+metadata:
+  origin: "Adapted from mattpocock/skills (MIT)"
 ---
 
 # Test-Driven Development
 
-Use this skill to implement one behavior at a time. Tests verify observable behavior through public interfaces, not implementation details.
+TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
-## Core Rules
+When exploring the codebase, read `CONTEXT.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect decisions in `thoughts/shared/memory/decisions/` in the area you're touching.
 
-- Test behavior, not private functions or internal structure.
-- Prefer integration-style tests through stable seams.
-- Write one failing test, implement the smallest fix, then repeat.
-- Never write all tests first and all code afterward.
-- Never refactor while red. Refactor only after all current tests pass.
+## What a good test is
 
-## Planning Checklist
+Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
 
-Before implementation, identify:
+See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
 
-- The public interface or highest reliable seam to test
-- The behaviors that matter most to acceptance criteria
-- Existing test patterns to follow
-- Any missing seam that makes correct testing difficult
+## Seams: where tests go
 
-Ask the user when the interface or priority of behaviors is unclear.
+A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-## Red-Green-Refactor Loop
+**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
-For each behavior:
+Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
-1. **Red:** write one focused failing test for observable behavior
-2. **Green:** add the smallest production change that passes the test
-3. **Repeat:** move to the next behavior only after the current test passes
-4. **Refactor:** clean duplication and deepen modules after all relevant behavior is green
+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), consult `codebase-design` for the vocabulary and principles.
 
-Good test names read like specifications, for example `user can checkout with a valid cart`.
+## Anti-patterns
 
-## Bad Test Smells
+- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
+- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
+- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
 
-- Mocking internal collaborators instead of using the public seam
-- Testing private methods
-- Asserting exact implementation steps instead of outcomes
-- Querying storage directly when a public read interface exists
-- Failing after a harmless internal refactor
+## Rules of the loop
 
-If the only available test seam is too shallow or too coupled, state that explicitly. It may be an architecture finding rather than a testing problem.
-
-## Per-Cycle Checklist
-
-- The test describes one observable behavior
-- The test fails for the expected reason before implementation
-- The implementation is minimal and non-speculative
-- The test passes after the implementation
-- Existing tests still pass
-- Refactors happen only after green
+- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (see `/review`), not the red → green implementation cycle.

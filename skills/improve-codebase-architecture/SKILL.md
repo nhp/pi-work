@@ -1,73 +1,73 @@
 ---
 name: improve-codebase-architecture
-description: "Finds architectural deepening opportunities in codebases: shallow modules, weak seams, low locality, and hard-to-test areas. Use after reviews, failed implementations, debugging findings, or when the user asks to improve architecture/refactorability."
+description: Finds architectural deepening opportunities in codebases: shallow modules, weak seams, low locality, and hard-to-test areas. Use after reviews, failed implementations, debugging findings, or when the user asks to improve architecture/refactorability.
+disable-model-invocation: true
+metadata:
+  origin: "Adapted from mattpocock/skills (MIT)"
 ---
 
 # Improve Codebase Architecture
 
-Find refactors that make the codebase easier to test, change, and navigate. Do not start by proposing a rewrite. Surface candidates first.
+Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
-## Architecture Language
+This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
-Use these terms consistently:
+- Consult `codebase-design` for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
+- The domain language in `CONTEXT.md` gives names to good seams; decision records in `thoughts/shared/memory/decisions/` record choices this command should not re-litigate.
 
-- **Module:** anything with an interface and implementation
-- **Interface:** everything callers must know to use the module, including types, invariants, ordering, config, and errors
-- **Implementation:** the code inside the module
-- **Depth:** how much useful behavior sits behind a small interface
-- **Seam:** where behavior can change without editing callers in place
-- **Adapter:** a concrete implementation satisfying an interface at a seam
-- **Leverage:** what callers gain from a deeper module
-- **Locality:** how well related change, bugs, and knowledge stay together
+## Process
 
-Apply the deletion test: if deleting a module only removes indirection, it was shallow; if deleting it spreads complexity across callers, it was earning its keep.
+### 1. Explore
 
-## Explore First
+**Scope before you scan: YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
 
-Read if present:
+- If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
+- Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
 
-- `CONTEXT.md` for domain terms
-- `thoughts/shared/memory/index.md`
-- relevant decision records under `thoughts/shared/memory/decisions/`
-- relevant tickets, research, plans, reviews, or debugging notes
+Read `CONTEXT.md` and any decision records in the area you're touching first.
 
-Use codebase exploration to find friction:
+Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
 
-- Understanding one concept requires bouncing through many files
-- Tests reach into implementation details because seams are weak
-- Helpers were extracted but did not improve locality
-- Modules are pass-through wrappers with nearly as much interface as implementation
-- The agent or developer repeatedly chooses the wrong edit location
-- A bug could not be regression-tested at a correct seam
+- Where does understanding one concept require bouncing between many small modules?
+- Where are modules **shallow**, with an interface nearly as complex as the implementation?
+- Where have pure functions been extracted just for testability, but the real bugs hide in how they're called (no **locality**)?
+- Where do tightly-coupled modules leak across their seams?
+- Which parts of the codebase are untested, or hard to test through their current interface?
 
-## Report Candidates
+Apply the **deletion test** to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
 
-Write a markdown report to the OS temp directory, not the repository:
+### 2. Present candidates as an HTML report
 
-- Use `$TMPDIR` when set, otherwise `/tmp`
-- Name it `pi-architecture-review-YYYYMMDD-HHMMSS.md`
+Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp`, and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user (`xdg-open <path>` on Linux, `open <path>` on macOS) and tell them the absolute path.
 
-For each candidate include:
+The report uses **Tailwind via CDN** for layout and styling, and **Mermaid via CDN** for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals: use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
 
-- **Files/modules:** relevant paths
-- **Problem:** why current architecture causes friction
-- **Deletion test:** what happens if the module disappears
-- **Deepening opportunity:** what concept or seam could become deeper
-- **Benefits:** locality, leverage, and testing improvement
-- **Risks:** behavior, migration, or decision conflicts
-- **Recommendation strength:** Strong, Worth exploring, or Speculative
+For each candidate, render a card with:
 
-End with a top recommendation and why it should be tackled first.
+- **Files**: which files/modules are involved
+- **Problem**: why the current architecture is causing friction
+- **Solution**: plain English description of what would change
+- **Benefits**: explained in terms of locality and leverage, and how tests would improve
+- **Before / After diagram**: side-by-side, custom-drawn, illustrating the shallowness and the deepening
+- **Recommendation strength**: one of `Strong`, `Worth exploring`, `Speculative`, rendered as a badge
 
-Do not propose detailed interfaces yet. After writing the report, ask which candidate the user wants to explore.
+End the report with a **Top recommendation** section: which candidate you'd tackle first and why.
 
-## Explore A Selected Candidate
+**Use `CONTEXT.md` vocabulary for the domain, and the `codebase-design` vocabulary for the architecture.** If `CONTEXT.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
 
-When the user picks a candidate:
+**Decision conflicts**: if a candidate contradicts an existing decision record, only surface it when the friction is real enough to warrant revisiting that decision. Mark it clearly in the card (e.g. a warning callout: _"contradicts dec-2025-... but worth reopening because…"_). Don't list every theoretical refactor an existing decision forbids.
 
-- Use `/grill-with-docs` discipline to resolve naming, boundaries, and constraints
-- Update `CONTEXT.md` if a new domain term or relationship is clarified
-- Create a decision record only when the three-gate test passes
-- Suggest `/create-ticket` or `/plan` for the chosen refactor slice
+See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
 
-If an existing decision record forbids a candidate, surface the conflict only when the friction is real enough to justify revisiting it.
+Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
+
+### 3. Grilling loop
+
+Once the user picks a candidate, use the `grill-with-docs` discipline to walk constraints, dependencies, the shape of the deepened module, what sits behind the seam, and what tests survive.
+
+Side effects happen inline as decisions crystallize; use `domain-modeling` to keep the domain model current as you go:
+
+- **Naming a deepened module after a concept not in `CONTEXT.md`?** Add the term to `CONTEXT.md`. Create the file lazily if it doesn't exist.
+- **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
+- **User rejects the candidate with a load-bearing reason?** Offer a decision record, framed as: _"Want me to record this as a decision so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+- **Want to explore alternative interfaces for the deepened module?** Use `codebase-design` and its design-it-twice parallel sub-agent pattern.
