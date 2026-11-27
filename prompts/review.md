@@ -29,27 +29,31 @@ Review the specified scope directly. If it's a branch:
 !`git diff main...$1 --stat`
 ```
 
-## Review Process
+## Two-Axis Review Process (parallel)
 
-Use the **reviewer** subagent (pi-subagents builtin) to perform the detailed review. Provide it with:
-- The code changes (diff or file contents)
-- The acceptance criteria (if ticket-based)
-- The implementation plan (if available)
-- The research document (if available — gives context on patterns and impact)
+Run two reviewer subagents in parallel, both with fresh context windows:
 
-## Review Dimensions
+- **Axis A: Standards & Risk**
+- **Axis B: Spec/Completeness**
 
-### Completeness (ticket-based only)
-- Are ALL acceptance criteria met?
-- Is anything from the plan missing or incomplete?
-- Are there unchecked items in the plan?
+Do not merge the two axes while they are running. Keep findings separated so one axis cannot mask the other.
 
-### Code Quality
+### Axis A: Standards & Risk
+
+Use the **reviewer** subagent for this axis. Provide it with:
+- The code diff or files
+- AGENTS.md and any relevant standards docs
+- Security checklist expectations from this prompt
+- The smell baseline below
+
+#### Standards & risk dimensions
+
+##### Code Quality
 - Does the code follow project patterns (from AGENTS.md)?
 - Is error handling comprehensive?
 - Is the code testable and tested?
 
-### Security
+##### Security
 
 Load the **security-checklist** skill and use the **Quick Decision Matrix** to identify which categories apply to the changes being reviewed. Then verify:
 
@@ -63,25 +67,66 @@ Load the **security-checklist** skill and use the **Quick Decision Matrix** to i
 - **Deserialization:** No unsafe deserializers (`pickle`, `yaml.load`, `ObjectInputStream`) on untrusted data
 - **AI pitfalls:** No placeholder credentials, no deprecated libraries, no security features bypassed "for convenience"
 
-### Performance
+##### Performance
 - No N+1 queries or unnecessary operations
 - Proper caching usage
 - No unbounded operations
 
-### Side Effects
+##### Side Effects
 - Impact on existing functionality
 - Backward compatibility
 - Cache invalidation implications
 
-### Cleanup
+##### Cleanup
 - No debug code, console.log, commented-out code
 - No TODO comments that should have been addressed
 - No unnecessary file changes
 
-### Architecture Friction
+##### Architecture Friction
 - Did the implementation require awkward seams, shallow wrappers, or tests coupled to internals?
 - Did the agent repeatedly edit the wrong place or duplicate logic because locality is poor?
 - If yes, suggest `/improve-codebase-architecture` as a follow-up after review findings are addressed.
+
+#### Smell baseline (judgement calls)
+
+Apply these even when no explicit repo standard covers them. These are **heuristics** and should be reported as judgement calls, not hard failures:
+
+- **Mysterious Name**: names do not reveal intent
+- **Duplicated Code**: repeated logic shape in multiple files/hunks
+- **Feature Envy**: method reaches into another object's data more than its own
+- **Data Clumps**: same fields/params travel together repeatedly
+- **Primitive Obsession**: primitive/string used where domain type is warranted
+- **Repeated Switches**: same condition cascade repeated on same concept
+- **Shotgun Surgery**: one logical change causes scattered edits
+- **Divergent Change**: one module changed for unrelated reasons
+- **Speculative Generality**: abstraction/hooks added without present need
+- **Message Chains**: long navigation chains (`a.b().c().d()`)
+- **Middle Man**: wrapper mostly delegates with no value
+- **Refused Bequest**: inheritance where subclass rejects parent behavior
+
+Rules:
+- Repo-documented standards override baseline smells.
+- If tooling already enforces a rule, don't duplicate it as a manual finding.
+
+### Axis B: Spec/Completeness
+
+Use a second **reviewer** subagent for this axis. Provide it with:
+- The code changes (diff or file contents)
+- The acceptance criteria (if ticket-based)
+- The implementation plan (if available)
+- The research document (if available — gives context on patterns and impact)
+
+Review:
+
+#### Completeness (ticket-based only)
+- Are ALL acceptance criteria met?
+- Is anything from the plan missing or incomplete?
+- Are there unchecked items in the plan?
+
+#### Scope correctness
+- Is behavior added that was not requested?
+- Does implemented behavior match intended behavior from ticket/plan?
+- Are there partial implementations presented as complete?
 
 ## Output
 
@@ -94,10 +139,13 @@ Format:
 **Date:** YYYY-MM-DD
 **Verdict:** Approved | Needs Changes | Blocked
 
-## Summary
-Overall assessment in one paragraph.
+## Standards & Risk
+(Findings from Axis A)
 
-## Issues
+## Spec & Completeness
+(Findings from Axis B)
+
+## Combined Issue List
 ### Critical
 (Must fix before merge)
 
@@ -107,11 +155,13 @@ Overall assessment in one paragraph.
 ### Suggestions
 (Optional improvements)
 
-## Completeness
+## Completeness Checklist
 (Ticket-based only: acceptance criteria checklist with pass/fail)
 
 ## What's Good
 (Acknowledge solid work)
 ```
+
+End with a one-line summary stating counts per axis and worst issue within each axis.
 
 Present the summary to the user after writing.
