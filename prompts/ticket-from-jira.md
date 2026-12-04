@@ -42,6 +42,7 @@ Convert the Jira ticket data into the local ticket markdown format:
 |------------|-------------|
 | Summary | Title (after ticket ID) |
 | Description | Problem Statement + Desired Outcome |
+| Issue type (Story/Bug/Task/Spike) | Type (User Story/Bug/Task/Spike) |
 | Priority (Highest/High/Medium/Low/Lowest) | Priority (Critical/High/Medium/Low) |
 | Acceptance Criteria (if found in description) | Acceptance Criteria section |
 | Linked issues | References section |
@@ -57,6 +58,7 @@ The filename uses the original Jira ticket key. Include a `Jira Reference:` fiel
 # $ARGUMENTS: [Title from Jira]
 
 **Status:** [Mapped status]
+**Type:** [Mapped from Jira issue type]
 **Priority:** [Mapped priority]
 **Complexity:** [Estimate from description, or ask user]
 **Jira Reference:** $ARGUMENTS

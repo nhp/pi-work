@@ -37,6 +37,14 @@ You are an expert [role]. You prioritize:
 - [Forbidden practice 2]
 - [Forbidden practice 3]
 
+## Jira (optional)
+
+Used by `/ticket-from-jira` and `/ticket-to-jira`. Delete this section if the project has no Jira.
+
+- **Project key:** [e.g., SHOP]
+- **cloudId / site:** [e.g., example.atlassian.net]
+- **Ticket language:** [German (default, matches the jira-ticket templates) | English]
+
 ## Directory Structure
 
 ```
